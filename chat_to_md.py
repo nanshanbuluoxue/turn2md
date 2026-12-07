@@ -262,6 +262,19 @@ def convert_windows_clipboard() -> tuple[str, bool]:
     return result, used_html
 
 
+def write_windows_clipboard(text: str) -> None:
+    """将指定 Markdown 文本写入 Windows 剪贴板。"""
+    _set_windows_clipboard_text(text)
+
+
+def count_markdown_formulas(text: str) -> tuple[int, int]:
+    """统计 Markdown 文本中的（块级公式数, 行内公式数）。"""
+    display_count = len(re.findall(r"(?m)^\$\$\s*$", text)) // 2
+    without_display_marks = re.sub(r"(?m)^\$\$\s*$", "", text)
+    inline_count = len(re.findall(r"(?<!\\)(?<!\$)\$(?!\$)", without_display_marks)) // 2
+    return display_count, inline_count
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="把网页聊天记录转换为保留 LaTeX 公式的 Markdown")
     parser.add_argument("-i", "--input", type=Path, help="输入 HTML/文本文件；省略则读取剪贴板")

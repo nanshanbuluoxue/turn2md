@@ -1,6 +1,6 @@
 import unittest
 
-from chat_to_md import convert, repair_plain_text
+from chat_to_md import convert, count_markdown_formulas, repair_plain_text
 
 
 class ConversionTests(unittest.TestCase):
@@ -31,6 +31,12 @@ class ConversionTests(unittest.TestCase):
         result = repair_plain_text(source)
         self.assertIn("$x_1+x_2$", result)
         self.assertIn("$$\n\\frac{1}{2}\n$$", result)
+
+    def test_count_markdown_formulas(self):
+        md = "行内 $a+b$ 与 $c^2$，金额 \\$100 不算公式。\n\n$$\n\\int_0^1 x\\,dx\n$$\n"
+        display_cnt, inline_cnt = count_markdown_formulas(md)
+        self.assertEqual(display_cnt, 1)
+        self.assertEqual(inline_cnt, 2)
 
 
 if __name__ == "__main__":
